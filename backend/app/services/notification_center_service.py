@@ -1,0 +1,55 @@
+from fastapi import HTTPException
+from app.models.models import Notification, NotificationType, User
+
+
+def owned(db, user):
+    if not user.organization_id:
+        raise HTTPException(403, 'Organization membership required')
+    return db.query(Notification).filter_by(user_id=user.id, organization_id=user.organization_id)
+
+
+def inbox(db, user, unread, offset, limit):
+    base = owned(db, user)
+    unread_count = base.filter(Notification.is_read.is_(False)).count()
+    query = base.filter(Notification.is_read.is_(False)) if unread else base
+    return {'items': query.order_by(Notification.created_at.desc(), Notification.id).offset(offset).limit(limit).all(), 'total': query.count(), 'unread': unread_count}
+
+
+def mark(db, user, notification_id=None):
+    query = owned(db, user)
+    if notification_id:
+        row = query.filter_by(id=notification_id).first()
+        if not row:
+            raise HTTPException(404, 'Notification not found')
+        row.is_read = True
+        count = 1
+    else:
+        count = query.filter(Notification.is_read.is_(False)).update({'is_read': True}, synchronize_session=False)
+    db.commit()
+    return {'updated': count}
+
+
+def recipients(db, user):
+    if not user.organization_id:
+        raise HTTPException(403, 'Organization membership required')
+    return db.query(User).filter_by(organization_id=user.organization_id, is_active=True)
+
+
+def directory(db, user):
+    return [{'id': row.id, 'name': row.full_name, 'email': row.email} for row in recipients(db, user).order_by(User.full_name).limit(500).all()]
+
+
+def announce(db, user, data):
+    query = recipients(db, user)
+    if not data.all_members:
+        ids = set(data.recipient_ids)
+        if not ids:
+            raise HTTPException(422, 'Select recipients')
+        rows = query.filter(User.id.in_(ids)).all()
+        if len(rows) != len(ids):
+            raise HTTPException(422, 'One or more recipients are unavailable')
+    else:
+        rows = query.all()
+    db.add_all([Notification(user_id=row.id, organization_id=user.organization_id, type=NotificationType.GENERAL, title=data.title, message=data.message, is_read=False) for row in rows])
+    db.commit()
+    return {'sent': len(rows)}

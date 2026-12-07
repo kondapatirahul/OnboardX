@@ -1,0 +1,15 @@
+from uuid import UUID
+from pydantic import BaseModel, Field, field_validator
+
+class AnnouncementInput(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    message: str = Field(min_length=1, max_length=5000)
+    recipient_ids: list[UUID] = Field(default_factory=list, max_length=500)
+    all_members: bool = False
+
+    @field_validator('title', 'message')
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError('Text cannot be blank')
+        return value.strip()
