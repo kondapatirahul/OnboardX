@@ -20,3 +20,6 @@ router.include_router(documents_router, prefix="/documents", tags=["documents"])
 router.include_router(training.router, prefix="/training", tags=["training"])
 
 router.include_router(performance.router, prefix="/performance", tags=["performance"] )
+
+from app.api.v1 import attendance
+router.include_router(attendance.router, prefix="/attendance", tags=["attendance"])

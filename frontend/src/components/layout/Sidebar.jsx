@@ -21,6 +21,7 @@ const navItems = [
     { to: '/documents', icon: FileText, label: 'Documents' },
     { to: '/training', icon: BookOpen, label: 'Training' },
     { to: '/performance', icon: Target, label: 'Performance' },
+    { to: '/attendance', icon: Calendar, label: 'Leave & Attendance' },
     { to: '/calendar', icon: Calendar, label: 'Calendar' },
   ]},
   { label: 'Insights', items: [
