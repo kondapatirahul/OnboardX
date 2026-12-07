@@ -1,4 +1,5 @@
 from uuid import UUID
+from typing import Literal
 from app.models.models import NotificationType
 from pydantic import BaseModel, Field, field_validator
 
@@ -20,6 +21,7 @@ class InboxFilter(BaseModel):
 
 
     newest_first: bool = True
+    days: Literal["7", "30", "90"] | None = None
     category: NotificationType | None = None
 
 class ReadState(BaseModel):
