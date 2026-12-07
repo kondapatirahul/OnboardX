@@ -65,3 +65,10 @@ def clear_read(db, user):
     db.commit()
     return {'deleted': count}
 
+def set_read_state(db, user, notification_id, is_read):
+    row = owned(db, user).filter_by(id=notification_id).first()
+    if row is None:
+        raise HTTPException(404, 'Notification not found')
+    row.is_read = is_read
+    db.commit()
+    return {'id': row.id, 'is_read': row.is_read}
