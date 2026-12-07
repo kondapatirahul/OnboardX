@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 from app.core.deps import get_current_user, require_hr_or_above
 from app.db.session import get_db
-from app.schemas.calendar import EventInput
+from app.schemas.calendar import EventInput, EventFilter
 from app.services import calendar_service as service
 
 router = APIRouter()
@@ -14,11 +14,11 @@ def utc_naive(value):
     return value.astimezone(timezone.utc).replace(tzinfo=None) if value and value.tzinfo else value
 
 @router.get('')
-def events(start: datetime | None = None, end: datetime | None = None, db: Session = Depends(get_db), user=Depends(get_current_user)):
+def events(start: datetime | None = None, end: datetime | None = None, filters: EventFilter = Depends(), db: Session = Depends(get_db), user=Depends(get_current_user)):
     start, end = utc_naive(start), utc_naive(end)
     if start and end and start > end:
         raise HTTPException(422, 'Invalid date range')
-    return service.list_events(db, user, start, end)
+    return service.list_events(db, user, start, end, filters)
 
 @router.post('', status_code=201)
 def create(data: EventInput, db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
