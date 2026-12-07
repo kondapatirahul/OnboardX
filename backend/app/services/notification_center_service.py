@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
 from sqlalchemy import or_
 from app.models.models import Notification, NotificationType, User
@@ -9,10 +10,13 @@ def owned(db, user):
     return db.query(Notification).filter_by(user_id=user.id, organization_id=user.organization_id)
 
 
-def inbox(db, user, unread, offset, limit, search="", category=None, newest_first=True):
+def inbox(db, user, unread, offset, limit, search="", category=None, newest_first=True, days=None):
     base = owned(db, user)
     unread_count = base.filter(Notification.is_read.is_(False)).count()
     query = base.filter(Notification.is_read.is_(False)) if unread else base
+    if days is not None:
+        cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=int(days))
+        query = query.filter(Notification.created_at >= cutoff)
     if category is not None:
         query = query.filter(Notification.type == category)
     if search.strip():
