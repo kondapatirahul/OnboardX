@@ -17,7 +17,7 @@ def workforce(department_id: UUID | None = None, db: Session = Depends(get_db), 
     return workforce_summary(db, user, department_id)
 
 
-@router.get('/staffing', response_model=StaffingReport)
+@router.get('/staffing', response_model=StaffingReport, description='Employee totals, assigned managers and staffing gaps by department.')
 def staffing(department_id: UUID | None = None, db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
     return staffing_report(db, user, department_id)
 

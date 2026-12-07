@@ -24,6 +24,7 @@ class StaffingRow(BaseModel):
     department: str
     employees: int = Field(ge=0)
     with_manager: int = Field(ge=0)
+    without_manager: int = Field(ge=0)
 
 class StaffingReport(BaseModel):
     items: list[StaffingRow]

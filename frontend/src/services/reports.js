@@ -5,6 +5,14 @@ export const reports = {
   workforce: department => api.get('/reports/workforce' + (department ? '?' + new URLSearchParams({department_id:department}) : '')),
   snapshot: department => api.get('/reports' + (department ? '?' + new URLSearchParams({department_id:department}) : '')),
 };
+export function downloadStaffingReport(items){
+  const safe = value => '"'+String(value??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
+  const rows = [['Department','Employees','With manager','Without manager'], ...items.map(r=>[r.department,r.employees,r.with_manager,r.without_manager])];
+  const url = URL.createObjectURL(new Blob([rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const anchor = document.createElement('a');
+  anchor.href=url; anchor.download='department-staffing.csv'; anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 export function downloadCourseReport(courses){
   const escape = value => '"'+String(value??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
   const rows = [['Course','Assigned','Completed','Remaining'], ...courses.map(c=>[c.title,c.assigned,c.completed,c.remaining])];
