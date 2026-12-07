@@ -13,7 +13,7 @@ router = APIRouter()
 def utc_naive(value):
     return value.astimezone(timezone.utc).replace(tzinfo=None) if value and value.tzinfo else value
 
-@router.get('')
+@router.get('', summary='List calendar events', description='Filter by date, type, text and whether an event has a duration.')
 def events(start: datetime | None = None, end: datetime | None = None, filters: EventFilter = Depends(), db: Session = Depends(get_db), user=Depends(get_current_user)):
     start, end = utc_naive(start), utc_naive(end)
     if start and end and start >= end:
