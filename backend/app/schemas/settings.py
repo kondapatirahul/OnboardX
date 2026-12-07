@@ -28,6 +28,8 @@ class SecurityActivity(BaseModel):
 class SecurityActivityPage(BaseModel):
     items: list[SecurityActivity]
     total: int = Field(ge=0)
+    offset: int = Field(ge=0)
+    limit: int = Field(ge=1, le=100)
 
 
 from typing import Literal

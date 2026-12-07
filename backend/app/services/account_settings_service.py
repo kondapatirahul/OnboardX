@@ -29,5 +29,5 @@ def security_activity(db, user, offset, limit, action=None, days=None, order="ne
         query = query.filter(AuditLog.created_at >= cutoff)
     ordering = AuditLog.created_at.asc() if order == "oldest" else AuditLog.created_at.desc()
     rows = query.order_by(ordering, AuditLog.id).offset(offset).limit(limit).all()
-    return {'items': [{'id': r.id, 'action': r.action, 'created_at': r.created_at} for r in rows], 'total': query.count()}
+    return {'items': [{'id': r.id, 'action': r.action, 'created_at': r.created_at} for r in rows], 'total': query.count(), 'offset': offset, 'limit': limit}
 
