@@ -20,7 +20,7 @@ class MemberFilter(BaseModel):
 
 
     active: bool | None = None
-    sort: Literal["name", "email"] = "name"
+    sort: Literal["name", "email", "created"] = "name"
 
     search_scope: Literal["all", "name", "email"] = "all"
     direction: Literal["asc", "desc"] = "asc"
