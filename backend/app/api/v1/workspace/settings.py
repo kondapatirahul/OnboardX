@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.core.deps import get_current_user
 from app.db.session import get_db
-from app.schemas.settings import PasswordChange, SecurityActivityPage
+from app.schemas.settings import PasswordChange, SecurityActivityPage, SecurityAction
 from app.services import account_settings_service as service
 
 router = APIRouter()
@@ -16,6 +16,6 @@ def password(data: PasswordChange, db: Session = Depends(get_db), user=Depends(g
     return service.change_password(db, user, data)
 
 @router.get('/security-activity', response_model=SecurityActivityPage)
-def security_activity(offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100), db: Session = Depends(get_db), user=Depends(get_current_user)):
-    return service.security_activity(db, user, offset, limit)
+def security_activity(offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100), action: SecurityAction | None = None, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    return service.security_activity(db, user, offset, limit, action)
 
