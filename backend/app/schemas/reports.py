@@ -19,3 +19,11 @@ class WorkforceSummary(BaseModel):
     pending_leave: int = Field(ge=0)
     closed_attendance: int = Field(ge=0)
 
+
+class StaffingRow(BaseModel):
+    department: str
+    employees: int = Field(ge=0)
+    with_manager: int = Field(ge=0)
+
+class StaffingReport(BaseModel):
+    items: list[StaffingRow]

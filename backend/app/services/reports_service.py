@@ -56,3 +56,24 @@ def workforce_summary(db, user, department_id=None):
         'closed_attendance': db.query(AttendanceEntry).filter(AttendanceEntry.organization_id == org, AttendanceEntry.employee_id.in_(ids), AttendanceEntry.check_out.is_not(None)).count(),
     }
 
+
+
+def staffing_report(db, user, department_id=None):
+    from sqlalchemy import case
+    org = user.organization_id
+    if not org:
+        raise HTTPException(403, 'Organization membership required')
+    if department_id and not db.query(Department).filter_by(id=department_id, organization_id=org).first():
+        raise HTTPException(404, 'Department not found')
+    query = db.query(Department.name, func.count(Employee.id), func.sum(case((Employee.manager_id.is_not(None), 1), else_=0))).outerjoin(
+        Employee, (Employee.department_id == Department.id) & (Employee.organization_id == org)
+    ).filter(Department.organization_id == org)
+    if department_id:
+        query = query.filter(Department.id == department_id)
+    rows = [{'department': name, 'employees': count, 'with_manager': managers or 0}
+            for name, count, managers in query.group_by(Department.id, Department.name).order_by(Department.name).all()]
+    if not department_id:
+        unassigned = db.query(Employee).filter_by(organization_id=org, department_id=None)
+        rows.append({'department': 'Unassigned', 'employees': unassigned.count(),
+                     'with_manager': unassigned.filter(Employee.manager_id.is_not(None)).count()})
+    return {'items': rows}
