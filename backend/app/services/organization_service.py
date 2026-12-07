@@ -31,3 +31,18 @@ def rename(db, user, data):
         db.add(AuditLog(organization_id=row.id, user_id=user.id, action='organization_renamed', resource_type='organization', resource_id=str(row.id)))
         db.commit()
     return overview(db, user)
+
+def members(db, user, filters):
+    from sqlalchemy import or_
+    from app.models.models import UserRole
+    org = organization(db, user)
+    query = db.query(User).filter_by(organization_id=org.id)
+    if filters.role:
+        query = query.filter(User.role == UserRole(filters.role))
+    if filters.search.strip():
+        term = filters.search.strip()
+        query = query.filter(or_(User.full_name.icontains(term, autoescape=True), User.email.icontains(term, autoescape=True)))
+    total = query.count()
+    rows = query.order_by(User.full_name, User.id).offset(filters.offset).limit(filters.limit).all()
+    return {'total': total, 'items': [{'id': r.id, 'name': r.full_name, 'email': r.email, 'role': r.role.value, 'active': r.is_active} for r in rows]}
+

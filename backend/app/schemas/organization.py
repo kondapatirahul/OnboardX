@@ -9,3 +9,12 @@ class OrganizationUpdate(BaseModel):
         if len(value.strip()) < 2:
             raise ValueError('Enter a valid organization name')
         return value.strip()
+
+from typing import Literal
+
+class MemberFilter(BaseModel):
+    search: str = Field(default='', max_length=120)
+    role: Literal['SUPER_ADMIN', 'HR_ADMIN', 'MANAGER', 'EMPLOYEE'] | None = None
+    offset: int = Field(default=0, ge=0)
+    limit: int = Field(default=20, ge=1, le=100)
+

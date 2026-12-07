@@ -16,7 +16,7 @@ def utc_naive(value):
 @router.get('')
 def events(start: datetime | None = None, end: datetime | None = None, filters: EventFilter = Depends(), db: Session = Depends(get_db), user=Depends(get_current_user)):
     start, end = utc_naive(start), utc_naive(end)
-    if start and end and start > end:
+    if start and end and start >= end:
         raise HTTPException(422, 'Invalid date range')
     return service.list_events(db, user, start, end, filters)
 

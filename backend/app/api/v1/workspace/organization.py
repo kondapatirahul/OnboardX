@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.core.deps import get_current_user, require_hr_or_above
 from app.db.session import get_db
-from app.schemas.organization import OrganizationUpdate
+from app.schemas.organization import OrganizationUpdate, MemberFilter
 from app.services import organization_service as service
 
 router = APIRouter()
@@ -14,3 +14,8 @@ def overview(db: Session = Depends(get_db), user=Depends(get_current_user)):
 @router.patch('')
 def rename(data: OrganizationUpdate, db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
     return service.rename(db, user, data)
+
+@router.get('/members')
+def members(filters: MemberFilter = Depends(), db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
+    return service.members(db, user, filters)
+
