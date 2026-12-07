@@ -24,7 +24,8 @@ def list_events(db, user, start, end, filters=None):
         if filters.search.strip():
             term = filters.search.strip()
             query = query.filter(or_(CalendarEvent.title.icontains(term, autoescape=True), CalendarEvent.description.icontains(term, autoescape=True)))
-    return query.order_by(CalendarEvent.start_date, CalendarEvent.id).limit(1000).all()
+    ordering = CalendarEvent.start_date.desc() if filters and filters.sort == "latest" else CalendarEvent.start_date.asc()
+    return query.order_by(ordering, CalendarEvent.id).limit(1000).all()
 
 
 def save_event(db, user, data, event_id=None):
