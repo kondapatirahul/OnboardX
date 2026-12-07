@@ -17,3 +17,10 @@ def change_password(db, user, data):
     db.add(AuditLog(organization_id=row.organization_id, user_id=row.id, action='password_changed', resource_type='user', resource_id=str(row.id)))
     db.commit()
     return {'message': 'Password changed successfully'}
+
+def security_activity(db, user, offset, limit):
+    query = db.query(AuditLog).filter_by(user_id=user.id, organization_id=user.organization_id)
+    query = query.filter(AuditLog.action.in_(['password_changed', 'login', 'logout', 'password_reset']))
+    rows = query.order_by(AuditLog.created_at.desc(), AuditLog.id).offset(offset).limit(limit).all()
+    return {'items': [{'id': r.id, 'action': r.action, 'created_at': r.created_at} for r in rows], 'total': query.count()}
+
