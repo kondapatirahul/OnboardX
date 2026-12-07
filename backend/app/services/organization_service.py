@@ -52,8 +52,8 @@ def members(db, user, filters):
         else:
             query = query.filter(or_(name_match, email_match))
     total = query.count()
-    column = User.email if filters.sort == "email" else User.full_name
+    column = {"email": User.email, "name": User.full_name, "created": User.created_at}[filters.sort]
     ordering = column.desc() if filters.direction == "desc" else column.asc()
     rows = query.order_by(ordering, User.id).offset(filters.offset).limit(filters.limit).all()
-    return {'total': total, 'items': [{'id': r.id, 'name': r.full_name, 'email': r.email, 'role': r.role.value, 'active': r.is_active} for r in rows]}
+    return {'total': total, 'items': [{'id': r.id, 'name': r.full_name, 'email': r.email, 'role': r.role.value, 'active': r.is_active, 'created_at': r.created_at} for r in rows]}
 
