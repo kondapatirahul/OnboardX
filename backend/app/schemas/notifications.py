@@ -19,6 +19,7 @@ class InboxFilter(BaseModel):
     search: str = Field(default='', max_length=120)
 
 
+    newest_first: bool = True
     category: NotificationType | None = None
 
 class ReadState(BaseModel):
