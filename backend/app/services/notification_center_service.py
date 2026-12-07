@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from sqlalchemy import or_
 from app.models.models import Notification, NotificationType, User
 
 
@@ -8,10 +9,13 @@ def owned(db, user):
     return db.query(Notification).filter_by(user_id=user.id, organization_id=user.organization_id)
 
 
-def inbox(db, user, unread, offset, limit):
+def inbox(db, user, unread, offset, limit, search=""):
     base = owned(db, user)
     unread_count = base.filter(Notification.is_read.is_(False)).count()
     query = base.filter(Notification.is_read.is_(False)) if unread else base
+    if search.strip():
+        term = search.strip()
+        query = query.filter(or_(Notification.title.icontains(term, autoescape=True), Notification.message.icontains(term, autoescape=True)))
     return {'items': query.order_by(Notification.created_at.desc(), Notification.id).offset(offset).limit(limit).all(), 'total': query.count(), 'unread': unread_count}
 
 
@@ -53,3 +57,9 @@ def announce(db, user, data):
     db.add_all([Notification(user_id=row.id, organization_id=user.organization_id, type=NotificationType.GENERAL, title=data.title, message=data.message, is_read=False) for row in rows])
     db.commit()
     return {'sent': len(rows)}
+
+def clear_read(db, user):
+    count = owned(db, user).filter(Notification.is_read.is_(True)).delete(synchronize_session=False)
+    db.commit()
+    return {'deleted': count}
+
