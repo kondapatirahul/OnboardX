@@ -43,7 +43,14 @@ def members(db, user, filters):
         query = query.filter(User.role == UserRole(filters.role))
     if filters.search.strip():
         term = filters.search.strip()
-        query = query.filter(or_(User.full_name.icontains(term, autoescape=True), User.email.icontains(term, autoescape=True)))
+        name_match = User.full_name.icontains(term, autoescape=True)
+        email_match = User.email.icontains(term, autoescape=True)
+        if filters.search_scope == "name":
+            query = query.filter(name_match)
+        elif filters.search_scope == "email":
+            query = query.filter(email_match)
+        else:
+            query = query.filter(or_(name_match, email_match))
     total = query.count()
     column = User.email if filters.sort == "email" else User.full_name
     ordering = column.desc() if filters.direction == "desc" else column.asc()
