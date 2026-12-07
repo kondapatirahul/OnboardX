@@ -16,3 +16,16 @@ class PasswordChange(BaseModel):
         if self.current_password == self.new_password:
             raise ValueError('Choose a different password')
         return self
+
+from datetime import datetime
+from uuid import UUID
+
+class SecurityActivity(BaseModel):
+    id: UUID
+    action: str
+    created_at: datetime | None
+
+class SecurityActivityPage(BaseModel):
+    items: list[SecurityActivity]
+    total: int = Field(ge=0)
+
