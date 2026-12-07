@@ -19,6 +19,10 @@ def list_events(db, user, start, end, filters=None):
     if end:
         query = query.filter(CalendarEvent.start_date < end)
     if filters:
+        if filters.audience == "organization":
+            query = query.filter(CalendarEvent.employee_id.is_(None))
+        elif filters.audience == "personal":
+            query = query.filter(CalendarEvent.employee_id.is_not(None))
         if filters.duration == "timed":
             query = query.filter(CalendarEvent.end_date > CalendarEvent.start_date)
         elif filters.duration == "instant":

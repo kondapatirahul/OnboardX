@@ -5,6 +5,14 @@ export const reports = {
   workforce: department => api.get('/reports/workforce' + (department ? '?' + new URLSearchParams({department_id:department}) : '')),
   snapshot: department => api.get('/reports' + (department ? '?' + new URLSearchParams({department_id:department}) : '')),
 };
+export function downloadCourseReport(courses){
+  const escape = value => '"'+String(value??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
+  const rows = [['Course','Assigned','Completed','Remaining'], ...courses.map(c=>[c.title,c.assigned,c.completed,c.remaining])];
+  const url = URL.createObjectURL(new Blob([rows.map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const anchor = document.createElement('a');
+  anchor.href=url; anchor.download='training-completion.csv'; anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 export function downloadReport(snapshot){
   const safe = value => '"'+String(value??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
   const rows=[['Section','Metric','Count','Generated at'],...snapshot.sections.flatMap(s=>s.metrics.map(m=>[s.title,m.name,m.value,snapshot.generated_at]))];

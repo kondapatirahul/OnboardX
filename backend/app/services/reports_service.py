@@ -96,5 +96,5 @@ def course_completion_report(db, user, department_id=None):
                     func.sum(case((TrainingAssignment.status == TaskStatus.COMPLETED, 1), else_=0)))\
         .outerjoin(TrainingAssignment, join_condition).filter(TrainingCourse.organization_id == org)\
         .group_by(TrainingCourse.id, TrainingCourse.title).order_by(TrainingCourse.title, TrainingCourse.id).all()
-    return {'items': [{'course_id': str(cid), 'title': title, 'assigned': assigned, 'completed': completed or 0}
+    return {'items': [{'course_id': str(cid), 'title': title, 'assigned': assigned, 'completed': completed or 0, 'remaining': assigned - (completed or 0)}
                       for cid, title, assigned, completed in rows]}
