@@ -10,7 +10,7 @@ router = APIRouter()
 
 @router.get('')
 def inbox(unread: bool = False, offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100), filters: InboxFilter = Depends(), db: Session = Depends(get_db), user=Depends(get_current_user)):
-    return service.inbox(db, user, unread, offset, limit, filters.search)
+    return service.inbox(db, user, unread, offset, limit, filters.search, filters.category)
 
 @router.patch('/read-all')
 def read_all(db: Session = Depends(get_db), user=Depends(get_current_user)):
