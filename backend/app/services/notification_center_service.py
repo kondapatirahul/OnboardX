@@ -9,10 +9,12 @@ def owned(db, user):
     return db.query(Notification).filter_by(user_id=user.id, organization_id=user.organization_id)
 
 
-def inbox(db, user, unread, offset, limit, search=""):
+def inbox(db, user, unread, offset, limit, search="", category=None):
     base = owned(db, user)
     unread_count = base.filter(Notification.is_read.is_(False)).count()
     query = base.filter(Notification.is_read.is_(False)) if unread else base
+    if category is not None:
+        query = query.filter(Notification.type == category)
     if search.strip():
         term = search.strip()
         query = query.filter(or_(Notification.title.icontains(term, autoescape=True), Notification.message.icontains(term, autoescape=True)))
