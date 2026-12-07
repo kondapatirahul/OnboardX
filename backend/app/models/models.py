@@ -636,3 +636,30 @@ class PerformanceImprovementPlan(Base):
 
 # Explicit relationship used by goal progress updates.
 PerformanceKeyResult.goal = relationship("PerformanceGoal")
+
+
+class LeaveRequest(Base):
+    __tablename__ = "leave_requests"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    organization_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    employee_id = Column(UUID(as_uuid=True), ForeignKey("employees.id"), nullable=False, index=True)
+    category = Column(String(24), nullable=False)
+    start_day = Column(String(10), nullable=False)
+    end_day = Column(String(10), nullable=False)
+    days = Column(Integer, nullable=False)
+    reason = Column(Text, nullable=False)
+    status = Column(String(24), nullable=False, default="pending")
+    decision_note = Column(Text)
+    decided_by = Column(UUID(as_uuid=True), ForeignKey("users.id"))
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class AttendanceEntry(Base):
+    __tablename__ = "attendance_entries"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    organization_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    employee_id = Column(UUID(as_uuid=True), ForeignKey("employees.id"), nullable=False, index=True)
+    work_day = Column(String(10), nullable=False)
+    check_in = Column(DateTime, nullable=False)
+    check_out = Column(DateTime)
+    __table_args__ = (UniqueConstraint("employee_id", "work_day", name="uq_attendance_employee_day"),)
