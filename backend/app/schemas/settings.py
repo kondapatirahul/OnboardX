@@ -29,3 +29,6 @@ class SecurityActivityPage(BaseModel):
     items: list[SecurityActivity]
     total: int = Field(ge=0)
 
+
+from typing import Literal
+SecurityAction = Literal["password_changed", "login", "logout", "password_reset"]
