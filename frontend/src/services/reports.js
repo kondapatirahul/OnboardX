@@ -1,5 +1,6 @@
 import { api } from './api';
 export const reports = {
+  workforce: department => api.get('/reports/workforce' + (department ? '?' + new URLSearchParams({department_id:department}) : '')),
   snapshot: department => api.get('/reports' + (department ? '?' + new URLSearchParams({department_id:department}) : '')),
 };
 export function downloadReport(snapshot){

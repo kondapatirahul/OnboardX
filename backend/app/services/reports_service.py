@@ -37,3 +37,22 @@ def report(db, user, department_id=None):
         ('Attendance records', [{'name':'Closed entries','value':attendance.filter(AttendanceEntry.check_out.is_not(None)).count()}, {'name':'Open entries','value':attendance.filter(AttendanceEntry.check_out.is_(None)).count()}]),
     ]
     return {'generated_at': datetime.now(timezone.utc).isoformat(), 'sections': [{'title': title, 'metrics': metrics} for title, metrics in sections]}
+
+def workforce_summary(db, user, department_id=None):
+    org = user.organization_id
+    if not org:
+        raise HTTPException(403, 'Organization membership required')
+    employees = db.query(Employee).filter_by(organization_id=org)
+    if department_id:
+        if not db.query(Department).filter_by(id=department_id, organization_id=org).first():
+            raise HTTPException(404, 'Department not found')
+        employees = employees.filter_by(department_id=department_id)
+    ids = employees.with_entities(Employee.id)
+    return {
+        'employees': employees.count(),
+        'assigned_department': employees.filter(Employee.department_id.is_not(None)).count(),
+        'assigned_manager': employees.filter(Employee.manager_id.is_not(None)).count(),
+        'pending_leave': db.query(LeaveRequest).filter(LeaveRequest.organization_id == org, LeaveRequest.employee_id.in_(ids), LeaveRequest.status == 'pending').count(),
+        'closed_attendance': db.query(AttendanceEntry).filter(AttendanceEntry.organization_id == org, AttendanceEntry.employee_id.in_(ids), AttendanceEntry.check_out.is_not(None)).count(),
+    }
+

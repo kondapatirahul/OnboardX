@@ -11,3 +11,11 @@ class ReportSection(BaseModel):
 class OrganizationReport(BaseModel):
     sections: list[ReportSection]
     generated_at: str
+
+class WorkforceSummary(BaseModel):
+    employees: int = Field(ge=0)
+    assigned_department: int = Field(ge=0)
+    assigned_manager: int = Field(ge=0)
+    pending_leave: int = Field(ge=0)
+    closed_attendance: int = Field(ge=0)
+
