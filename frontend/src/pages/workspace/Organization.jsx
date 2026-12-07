@@ -1,0 +1,11 @@
+import { useEffect, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { organization } from '../../services/organization';
+import '../../styles/workspace.css';
+export default function Organization(){
+  const {user}=useAuth();const admin=['HR_ADMIN','SUPER_ADMIN'].includes(user.role);
+  const [data,setData]=useState(null),[name,setName]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+  useEffect(()=>{let live=true;organization.overview().then(r=>{if(live){setData(r);setName(r.name);}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[]);
+  async function save(e){e.preventDefault();setBusy(true);setError('');setNotice('');try{const r=await organization.rename(name);setData(r);setName(r.name);setNotice('Organization updated.');}catch(e){setError(e.message);}finally{setBusy(false);}}
+  return <div className="ws"><h1>Organization</h1><p>Organization details and member summary.</p>{error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}{data?<><section className="ws-panel"><h2>{data.name}</h2><p>{data.active?'Active organization':'Inactive organization'}</p><p>Created {data.created_at?new Date(data.created_at+'Z').toLocaleDateString():'—'}</p>{admin&&<><label>Employee registration code<input readOnly value={data.code||''} onFocus={e=>e.target.select()}/></label><p>Share this code only with intended employees.</p></>}</section>{admin&&<><div className="ws-grid">{[['Departments',data.departments],['Employees',data.employees],['Active accounts',data.active_accounts]].map(([title,value])=><section className="ws-panel" key={title}><h2>{title}</h2><strong>{value}</strong></section>)}</div><form className="ws-panel" onSubmit={save}><h2>Rename organization</h2><label>Name<input required minLength={2} maxLength={255} value={name} onChange={e=>setName(e.target.value)}/></label><button disabled={busy||name.trim()===data.name}>Save name</button></form><section className="ws-panel"><h2>Active accounts by role</h2>{data.roles.map(r=><div className="ws-row" key={r.role}><span>{r.role.replaceAll('_',' ')}</span><strong>{r.count}</strong></div>)}</section></>}</>:!error&&<p role="status">Loading organization…</p>}</div>;
+}
