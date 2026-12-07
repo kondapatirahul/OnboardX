@@ -1,0 +1,20 @@
+.att-page { padding: 24px; color: #174c45; display: grid; gap: 20px; }
+.att-page h1,.att-page h2,.att-page h3 { margin: 0 0 8px; }
+.att-page p { margin: 8px 0; }
+.att-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 16px; }
+.att-cards article,.att-panel { background: #fff; border: 1px solid #dce5df; border-radius: 14px; padding: 20px; min-width: 0; }
+.att-cards strong { font-size: 26px; }
+.att-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 12px; }
+.att-page label { display: grid; gap: 6px; margin: 10px 0; font-size: 14px; }
+.att-page input,.att-page select,.att-page textarea { padding: 10px; border: 1px solid #b7c9c1; border-radius: 8px; width: 100%; background: #faf9f5; color: #174c45; }
+.att-page textarea { min-height: 80px; resize: vertical; }
+.att-page button { border: 0; background: #174c45; color: white; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+.att-page button:disabled { opacity: .55; cursor: wait; }
+.att-page button:focus-visible { outline: 3px solid #e98567; outline-offset: 2px; }
+.att-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.att-scroll { overflow-x: auto; }
+.att-page table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+.att-page th,.att-page td { padding: 12px; border-bottom: 1px solid #e5e9e5; vertical-align: top; }
+.att-page th { background: #f5f1e8; }
+.att-error { background: #fff0eb; color: #923a25; padding: 12px; border-radius: 8px; }
+@media(max-width:600px) { .att-page { padding: 12px; } .att-panel { padding: 12px; } }
