@@ -28,3 +28,8 @@ class EventInput(BaseModel):
         if self.end_date and self.end_date < self.start_date:
             raise ValueError('End must not precede start')
         return self
+
+class EventFilter(BaseModel):
+    search: str = Field(default='', max_length=120)
+    event_type: Literal['general', 'meeting', 'holiday', 'training', 'onboarding'] | None = None
+

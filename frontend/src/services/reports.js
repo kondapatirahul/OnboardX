@@ -1,0 +1,10 @@
+import { api } from './api';
+export const reports = {
+  snapshot: department => api.get('/reports' + (department ? '?' + new URLSearchParams({department_id:department}) : '')),
+};
+export function downloadReport(snapshot){
+  const safe = value => '"'+String(value??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
+  const rows=[['Section','Metric','Count','Generated at'],...snapshot.sections.flatMap(s=>s.metrics.map(m=>[s.title,m.name,m.value,snapshot.generated_at]))];
+  const url=URL.createObjectURL(new Blob([rows.map(row=>row.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='onboardx-report.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
