@@ -2,7 +2,7 @@ import { api } from './api';
 export const notifications = {
   setRead: (id, is_read) => api.patch(`/notifications/${id}/state`, {is_read}),
   clearRead: () => api.delete('/notifications/read'),
-  list: (unread, offset, search = '', category = '') => api.get('/notifications?' + new URLSearchParams({unread,offset,limit:20,search,...(category?{category}:{})})),
+  list: (unread, offset, search = '', category = '', newest_first = true) => api.get('/notifications?' + new URLSearchParams({unread,offset,limit:20,search,newest_first,...(category?{category}:{})})),
   read: id => api.patch(`/notifications/${id}/read`, {}),
   readAll: () => api.patch('/notifications/read-all', {}),
   recipients: () => api.get('/notifications/recipients'),
