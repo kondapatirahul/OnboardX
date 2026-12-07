@@ -27,7 +27,14 @@ def list_events(db, user, start, end, filters=None):
             query = query.filter(CalendarEvent.event_type == filters.event_type)
         if filters.search.strip():
             term = filters.search.strip()
-            query = query.filter(or_(CalendarEvent.title.icontains(term, autoescape=True), CalendarEvent.description.icontains(term, autoescape=True)))
+            title_match = CalendarEvent.title.icontains(term, autoescape=True)
+            description_match = CalendarEvent.description.icontains(term, autoescape=True)
+            if filters.search_scope == "title":
+                query = query.filter(title_match)
+            elif filters.search_scope == "description":
+                query = query.filter(description_match)
+            else:
+                query = query.filter(or_(title_match, description_match))
     ordering = CalendarEvent.start_date.desc() if filters and filters.sort == "latest" else CalendarEvent.start_date.asc()
     return query.order_by(ordering, CalendarEvent.id).limit(1000).all()
 
