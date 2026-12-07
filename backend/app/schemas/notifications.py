@@ -1,4 +1,5 @@
 from uuid import UUID
+from app.models.models import NotificationType
 from pydantic import BaseModel, Field, field_validator
 
 class AnnouncementInput(BaseModel):
@@ -17,3 +18,5 @@ class AnnouncementInput(BaseModel):
 class InboxFilter(BaseModel):
     search: str = Field(default='', max_length=120)
 
+
+    category: NotificationType | None = None
