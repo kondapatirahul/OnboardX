@@ -1,0 +1,16 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from app.core.deps import get_current_user
+from app.db.session import get_db
+from app.schemas.settings import PasswordChange
+from app.services import account_settings_service as service
+
+router = APIRouter()
+
+@router.get('')
+def account(user=Depends(get_current_user)):
+    return service.account(user)
+
+@router.post('/password')
+def password(data: PasswordChange, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    return service.change_password(db, user, data)
