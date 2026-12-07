@@ -18,11 +18,15 @@ def change_password(db, user, data):
     db.commit()
     return {'message': 'Password changed successfully'}
 
-def security_activity(db, user, offset, limit, action=None):
+def security_activity(db, user, offset, limit, action=None, days=None):
+    from datetime import datetime, timedelta, timezone
     query = db.query(AuditLog).filter_by(user_id=user.id, organization_id=user.organization_id)
     query = query.filter(AuditLog.action.in_(['password_changed', 'login', 'logout', 'password_reset']))
     if action is not None:
         query = query.filter(AuditLog.action == action)
+    if days is not None:
+        cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days)
+        query = query.filter(AuditLog.created_at >= cutoff)
     rows = query.order_by(AuditLog.created_at.desc(), AuditLog.id).offset(offset).limit(limit).all()
     return {'items': [{'id': r.id, 'action': r.action, 'created_at': r.created_at} for r in rows], 'total': query.count()}
 
