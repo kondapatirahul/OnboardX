@@ -1,0 +1,44 @@
+from sqlalchemy import or_
+from fastapi import HTTPException
+from app.models.models import CalendarEvent
+
+
+def org_id(user):
+    if not user.organization_id:
+        raise HTTPException(403, 'Organization membership required')
+    return user.organization_id
+
+
+def list_events(db, user, start, end):
+    query = db.query(CalendarEvent).filter(CalendarEvent.organization_id == org_id(user))
+    if user.role.value not in ('HR_ADMIN', 'SUPER_ADMIN'):
+        employee_id = user.employee.id if user.employee else None
+        query = query.filter(or_(CalendarEvent.employee_id.is_(None), CalendarEvent.employee_id == employee_id))
+    if start:
+        query = query.filter(or_(CalendarEvent.end_date >= start, CalendarEvent.end_date.is_(None) & (CalendarEvent.start_date >= start)))
+    if end:
+        query = query.filter(CalendarEvent.start_date < end)
+    return query.order_by(CalendarEvent.start_date).limit(1000).all()
+
+
+def save_event(db, user, data, event_id=None):
+    if event_id:
+        event = db.query(CalendarEvent).filter_by(id=event_id, organization_id=org_id(user)).first()
+        if not event:
+            raise HTTPException(404, 'Event not found')
+        for key, value in data.model_dump().items():
+            setattr(event, key, value)
+    else:
+        event = CalendarEvent(organization_id=org_id(user), created_by=user.id, **data.model_dump())
+        db.add(event)
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+def delete_event(db, user, event_id):
+    event = db.query(CalendarEvent).filter_by(id=event_id, organization_id=org_id(user)).first()
+    if not event:
+        raise HTTPException(404, 'Event not found')
+    db.delete(event)
+    db.commit()

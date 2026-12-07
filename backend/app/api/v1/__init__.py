@@ -23,3 +23,6 @@ router.include_router(performance.router, prefix="/performance", tags=["performa
 
 from app.api.v1 import attendance
 router.include_router(attendance.router, prefix="/attendance", tags=["attendance"])
+
+from app.api.v1.workspace import router as workspace_router
+router.include_router(workspace_router)

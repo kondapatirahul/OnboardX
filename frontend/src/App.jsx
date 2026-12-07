@@ -14,6 +14,12 @@ import AttendancePage from './pages/AttendancePage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import LandingPage from './pages/LandingPage';
 
+const workspacePages = import.meta.glob('./pages/workspace/*.jsx', { eager: true, import: 'default' });
+function WorkspacePage({ name, title }) {
+  const Page = workspacePages[`./pages/workspace/${name}.jsx`];
+  return Page ? <Page /> : <PlaceholderPage title={title} />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -33,11 +39,11 @@ export default function App() {
             <Route path="/training" element={<TrainingPage />} />
             <Route path="/performance" element={<PerformancePage />} />
             <Route path="/attendance" element={<AttendancePage />} />
-            <Route path="/calendar" element={<PlaceholderPage title="Calendar" />} />
-            <Route path="/notifications" element={<PlaceholderPage title="Notifications" />} />
-            <Route path="/reports" element={<PlaceholderPage title="Reports" />} />
-            <Route path="/organization" element={<PlaceholderPage title="Organization" />} />
-            <Route path="/settings" element={<PlaceholderPage title="Settings" />} />
+            <Route path="/calendar" element={<WorkspacePage name="Calendar" title="Calendar" />} />
+            <Route path="/notifications" element={<WorkspacePage name="Notifications" title="Notifications" />} />
+            <Route path="/reports" element={<WorkspacePage name="Reports" title="Reports" />} />
+            <Route path="/organization" element={<WorkspacePage name="Organization" title="Organization" />} />
+            <Route path="/settings" element={<WorkspacePage name="Settings" title="Settings" />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
