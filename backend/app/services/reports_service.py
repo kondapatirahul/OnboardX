@@ -76,6 +76,8 @@ def staffing_report(db, user, department_id=None):
         unassigned = db.query(Employee).filter_by(organization_id=org, department_id=None)
         rows.append({'department': 'Unassigned', 'employees': unassigned.count(),
                      'with_manager': unassigned.filter(Employee.manager_id.is_not(None)).count()})
+    for row in rows:
+        row['without_manager'] = row['employees'] - row['with_manager']
     return {'items': rows}
 
 def course_completion_report(db, user, department_id=None):
