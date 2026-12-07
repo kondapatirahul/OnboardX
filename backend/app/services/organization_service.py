@@ -37,12 +37,14 @@ def members(db, user, filters):
     from app.models.models import UserRole
     org = organization(db, user)
     query = db.query(User).filter_by(organization_id=org.id)
+    if filters.active is not None:
+        query = query.filter(User.is_active.is_(filters.active))
     if filters.role:
         query = query.filter(User.role == UserRole(filters.role))
     if filters.search.strip():
         term = filters.search.strip()
         query = query.filter(or_(User.full_name.icontains(term, autoescape=True), User.email.icontains(term, autoescape=True)))
     total = query.count()
-    rows = query.order_by(User.full_name, User.id).offset(filters.offset).limit(filters.limit).all()
+    rows = query.order_by(User.email if filters.sort == "email" else User.full_name, User.id).offset(filters.offset).limit(filters.limit).all()
     return {'total': total, 'items': [{'id': r.id, 'name': r.full_name, 'email': r.email, 'role': r.role.value, 'active': r.is_active} for r in rows]}
 
