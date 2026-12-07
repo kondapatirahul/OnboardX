@@ -21,6 +21,6 @@ def workforce(department_id: UUID | None = None, db: Session = Depends(get_db), 
 def staffing(department_id: UUID | None = None, db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
     return staffing_report(db, user, department_id)
 
-@router.get('/training-completion', response_model=CourseCompletionReport)
+@router.get('/training-completion', response_model=CourseCompletionReport, description='Course assignment, completion and remaining counts, excluding cancelled assignments.')
 def training_completion(department_id: UUID | None = None, db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
     return course_completion_report(db, user, department_id)
