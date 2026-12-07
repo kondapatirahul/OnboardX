@@ -3,8 +3,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.core.deps import require_hr_or_above
 from app.db.session import get_db
-from app.schemas.reports import OrganizationReport, WorkforceSummary
-from app.services.reports_service import report, workforce_summary
+from app.schemas.reports import OrganizationReport, WorkforceSummary, StaffingReport
+from app.services.reports_service import report, workforce_summary, staffing_report
 
 router = APIRouter()
 
@@ -16,3 +16,7 @@ def snapshot(department_id: UUID | None = None, db: Session = Depends(get_db), u
 def workforce(department_id: UUID | None = None, db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
     return workforce_summary(db, user, department_id)
 
+
+@router.get('/staffing', response_model=StaffingReport)
+def staffing(department_id: UUID | None = None, db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
+    return staffing_report(db, user, department_id)
