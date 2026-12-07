@@ -36,4 +36,5 @@ class EventFilter(BaseModel):
 
     sort: Literal["earliest", "latest"] = "earliest"
 
+    search_scope: Literal["all", "title", "description"] = "all"
     duration: Literal["all", "timed", "instant"] = "all"
