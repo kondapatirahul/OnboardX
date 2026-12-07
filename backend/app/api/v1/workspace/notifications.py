@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.core.deps import get_current_user, require_hr_or_above
 from app.db.session import get_db
-from app.schemas.notifications import AnnouncementInput, InboxFilter
+from app.schemas.notifications import AnnouncementInput, InboxFilter, ReadState
 from app.services import notification_center_service as service
 
 router = APIRouter()
@@ -32,3 +32,6 @@ def announce(data: AnnouncementInput, db: Session = Depends(get_db), user=Depend
 def clear_read(db: Session = Depends(get_db), user=Depends(get_current_user)):
     return service.clear_read(db, user)
 
+@router.patch('/{notification_id}/state')
+def change_state(notification_id: UUID, data: ReadState, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    return service.set_read_state(db, user, notification_id, data.is_read)

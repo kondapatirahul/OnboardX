@@ -77,3 +77,24 @@ def staffing_report(db, user, department_id=None):
         rows.append({'department': 'Unassigned', 'employees': unassigned.count(),
                      'with_manager': unassigned.filter(Employee.manager_id.is_not(None)).count()})
     return {'items': rows}
+
+def course_completion_report(db, user, department_id=None):
+    from sqlalchemy import case, and_
+    from app.models.models import TaskStatus
+    org = user.organization_id
+    if not org:
+        raise HTTPException(403, 'Organization membership required')
+    employees = db.query(Employee.id).filter(Employee.organization_id == org)
+    if department_id:
+        if not db.query(Department).filter_by(id=department_id, organization_id=org).first():
+            raise HTTPException(404, 'Department not found')
+        employees = employees.filter(Employee.department_id == department_id)
+    join_condition = and_(TrainingAssignment.course_id == TrainingCourse.id,
+                          TrainingAssignment.employee_id.in_(employees),
+                          TrainingAssignment.status != TaskStatus.CANCELLED)
+    rows = db.query(TrainingCourse.id, TrainingCourse.title, func.count(TrainingAssignment.id),
+                    func.sum(case((TrainingAssignment.status == TaskStatus.COMPLETED, 1), else_=0)))\
+        .outerjoin(TrainingAssignment, join_condition).filter(TrainingCourse.organization_id == org)\
+        .group_by(TrainingCourse.id, TrainingCourse.title).order_by(TrainingCourse.title, TrainingCourse.id).all()
+    return {'items': [{'course_id': str(cid), 'title': title, 'assigned': assigned, 'completed': completed or 0}
+                      for cid, title, assigned, completed in rows]}

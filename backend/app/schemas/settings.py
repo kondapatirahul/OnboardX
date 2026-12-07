@@ -32,3 +32,6 @@ class SecurityActivityPage(BaseModel):
 
 from typing import Literal
 SecurityAction = Literal["password_changed", "login", "logout", "password_reset"]
+
+from typing import Literal
+SecurityWindow = Literal["7", "30", "90"]

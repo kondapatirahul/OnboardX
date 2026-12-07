@@ -15,7 +15,7 @@ def overview(db: Session = Depends(get_db), user=Depends(get_current_user)):
 def rename(data: OrganizationUpdate, db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
     return service.rename(db, user, data)
 
-@router.get('/members', summary="Search organization accounts", description="Filter by role, active status and search text; sort by name or email.")
+@router.get('/members', summary="Search organization accounts", description="Filter by role, active status and search text; sort by name or email in either direction.")
 def members(filters: MemberFilter = Depends(), db: Session = Depends(get_db), user=Depends(require_hr_or_above)):
     return service.members(db, user, filters)
 

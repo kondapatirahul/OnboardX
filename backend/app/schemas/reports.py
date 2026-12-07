@@ -27,3 +27,12 @@ class StaffingRow(BaseModel):
 
 class StaffingReport(BaseModel):
     items: list[StaffingRow]
+
+class CourseCompletionRow(BaseModel):
+    course_id: str
+    title: str
+    assigned: int = Field(ge=0)
+    completed: int = Field(ge=0)
+
+class CourseCompletionReport(BaseModel):
+    items: list[CourseCompletionRow]
