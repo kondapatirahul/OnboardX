@@ -13,3 +13,7 @@ class AnnouncementInput(BaseModel):
         if not value.strip():
             raise ValueError('Text cannot be blank')
         return value.strip()
+
+class InboxFilter(BaseModel):
+    search: str = Field(default='', max_length=120)
+
