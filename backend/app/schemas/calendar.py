@@ -33,3 +33,5 @@ class EventFilter(BaseModel):
     search: str = Field(default='', max_length=120)
     event_type: Literal['general', 'meeting', 'holiday', 'training', 'onboarding'] | None = None
 
+
+    sort: Literal["earliest", "latest"] = "earliest"
