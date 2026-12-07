@@ -9,7 +9,7 @@ def org_id(user):
     return user.organization_id
 
 
-def list_events(db, user, start, end):
+def list_events(db, user, start, end, filters=None):
     query = db.query(CalendarEvent).filter(CalendarEvent.organization_id == org_id(user))
     if user.role.value not in ('HR_ADMIN', 'SUPER_ADMIN'):
         employee_id = user.employee.id if user.employee else None
@@ -18,7 +18,13 @@ def list_events(db, user, start, end):
         query = query.filter(or_(CalendarEvent.end_date >= start, CalendarEvent.end_date.is_(None) & (CalendarEvent.start_date >= start)))
     if end:
         query = query.filter(CalendarEvent.start_date < end)
-    return query.order_by(CalendarEvent.start_date).limit(1000).all()
+    if filters:
+        if filters.event_type:
+            query = query.filter(CalendarEvent.event_type == filters.event_type)
+        if filters.search.strip():
+            term = filters.search.strip()
+            query = query.filter(or_(CalendarEvent.title.icontains(term, autoescape=True), CalendarEvent.description.icontains(term, autoescape=True)))
+    return query.order_by(CalendarEvent.start_date, CalendarEvent.id).limit(1000).all()
 
 
 def save_event(db, user, data, event_id=None):
