@@ -20,3 +20,6 @@ class InboxFilter(BaseModel):
 
 
     category: NotificationType | None = None
+
+class ReadState(BaseModel):
+    is_read: bool
