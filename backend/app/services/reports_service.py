@@ -1,0 +1,39 @@
+from datetime import datetime, timezone
+from sqlalchemy import func
+from fastapi import HTTPException
+from app.models.models import (Employee, Department, OnboardingInstance, TrainingAssignment,
+    TrainingCourse, PerformanceGoal, PerformanceReview, LeaveRequest, AttendanceEntry)
+
+
+def label(value):
+    return getattr(value, 'value', value) or 'Unspecified'
+
+
+def groups(query, column):
+    return [{'name': label(key), 'value': count} for key, count in query.with_entities(column, func.count()).group_by(column).order_by(column).all()]
+
+
+def report(db, user, department_id=None):
+    org = user.organization_id
+    if not org:
+        raise HTTPException(403, 'Organization membership required')
+    employees = db.query(Employee).filter(Employee.organization_id == org)
+    if department_id:
+        if not db.query(Department).filter_by(id=department_id, organization_id=org).first():
+            raise HTTPException(404, 'Department not found')
+        employees = employees.filter(Employee.department_id == department_id)
+    ids = employees.with_entities(Employee.id)
+    def scoped(model, employee_key):
+        return db.query(model).filter(model.organization_id == org, employee_key.in_(ids))
+    training = db.query(TrainingAssignment).join(TrainingCourse, TrainingCourse.id == TrainingAssignment.course_id).filter(TrainingCourse.organization_id == org, TrainingAssignment.employee_id.in_(ids))
+    attendance = scoped(AttendanceEntry, AttendanceEntry.employee_id)
+    sections = [
+        ('Employee status', groups(employees, Employee.status)),
+        ('Onboarding status', groups(scoped(OnboardingInstance, OnboardingInstance.employee_id), OnboardingInstance.status)),
+        ('Training status', groups(training, TrainingAssignment.status)),
+        ('Goal status', groups(scoped(PerformanceGoal, PerformanceGoal.owner_id), PerformanceGoal.status)),
+        ('Review status', groups(scoped(PerformanceReview, PerformanceReview.employee_id), PerformanceReview.status)),
+        ('Leave status', groups(scoped(LeaveRequest, LeaveRequest.employee_id), LeaveRequest.status)),
+        ('Attendance records', [{'name':'Closed entries','value':attendance.filter(AttendanceEntry.check_out.is_not(None)).count()}, {'name':'Open entries','value':attendance.filter(AttendanceEntry.check_out.is_(None)).count()}]),
+    ]
+    return {'generated_at': datetime.now(timezone.utc).isoformat(), 'sections': [{'title': title, 'metrics': metrics} for title, metrics in sections]}
