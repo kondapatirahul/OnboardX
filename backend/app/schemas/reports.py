@@ -34,5 +34,7 @@ class CourseCompletionRow(BaseModel):
     assigned: int = Field(ge=0)
     completed: int = Field(ge=0)
 
+    remaining: int = Field(ge=0)
+
 class CourseCompletionReport(BaseModel):
     items: list[CourseCompletionRow]
