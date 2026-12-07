@@ -9,7 +9,7 @@ def owned(db, user):
     return db.query(Notification).filter_by(user_id=user.id, organization_id=user.organization_id)
 
 
-def inbox(db, user, unread, offset, limit, search="", category=None):
+def inbox(db, user, unread, offset, limit, search="", category=None, newest_first=True):
     base = owned(db, user)
     unread_count = base.filter(Notification.is_read.is_(False)).count()
     query = base.filter(Notification.is_read.is_(False)) if unread else base
@@ -18,7 +18,8 @@ def inbox(db, user, unread, offset, limit, search="", category=None):
     if search.strip():
         term = search.strip()
         query = query.filter(or_(Notification.title.icontains(term, autoescape=True), Notification.message.icontains(term, autoescape=True)))
-    return {'items': query.order_by(Notification.created_at.desc(), Notification.id).offset(offset).limit(limit).all(), 'total': query.count(), 'unread': unread_count}
+    ordering = Notification.created_at.desc() if newest_first else Notification.created_at.asc()
+    return {'items': query.order_by(ordering, Notification.id).offset(offset).limit(limit).all(), 'total': query.count(), 'unread': unread_count}
 
 
 def mark(db, user, notification_id=None):
