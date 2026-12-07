@@ -21,3 +21,5 @@ class MemberFilter(BaseModel):
 
     active: bool | None = None
     sort: Literal["name", "email"] = "name"
+
+    direction: Literal["asc", "desc"] = "asc"
