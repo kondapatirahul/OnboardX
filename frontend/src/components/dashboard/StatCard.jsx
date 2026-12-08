@@ -16,7 +16,7 @@ export default function StatCard({ label, value, description, tone = 'teal', ico
         <span className="dashboard-stat-card__label">{label}</span>
         <span className="dashboard-stat-card__icon" aria-hidden="true"><Icon size={19} strokeWidth={1.8} /></span>
       </div>
-      <div className="dashboard-stat-card__value">{value ?? 0}</div>
+      <div className="dashboard-stat-card__value" aria-live="polite">{value ?? 0}</div>
       <div className="dashboard-stat-card__footer">
         <span>{description}</span>
         <ArrowUpRight size={15} aria-hidden="true" />
