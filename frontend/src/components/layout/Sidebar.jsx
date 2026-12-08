@@ -1,3 +1,4 @@
+
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, ClipboardList, FileText,
@@ -60,7 +61,7 @@ export default function Sidebar() {
         <div className="sidebar-logo-text">Onboard<span>X</span></div>
       </div>
 
-      <nav className="sidebar-nav">
+      <nav className="sidebar-nav" aria-label="Main navigation">
         {navItems.map(section => (
           <div key={section.label}>
             <div className="sidebar-section-label">{section.label}</div>
@@ -85,7 +86,7 @@ export default function Sidebar() {
             <div className="sidebar-user-name">{user?.full_name || 'User'}</div>
             <div className="sidebar-user-role">{roleLabels[user?.role] || user?.role}</div>
           </div>
-          <button className="logout-btn" onClick={handleLogout} title="Logout">
+          <button className="logout-btn" onClick={handleLogout} title="Logout" aria-label="Log out of OnboardX">
             <LogOut size={15} />
           </button>
         </div>
