@@ -30,8 +30,8 @@ export default function EmployeeForm({ employee, departments = [], onClose, onSu
         <form onSubmit={submit} className="employee-form">
           <div className="employee-form-grid">
             {!employee && <label>Employee ID<input name="employee_id" value={form.employee_id} onChange={change} required maxLength={50} placeholder="e.g. EMP-1024" /></label>}
-            <label>Full name<input name="full_name" value={form.full_name} onChange={change} required maxLength={255} placeholder="Employee full name" /></label>
-            <label>Email address<input name="email" type="email" value={form.email} onChange={change} required /></label>
+            <label>Full name<input name="full_name" autoComplete="name" value={form.full_name} onChange={change} required maxLength={255} placeholder="Employee full name" /></label>
+            <label>Email address<input name="email" type="email" autoComplete="email" value={form.email} onChange={change} required /></label>
             {!employee && <label>Temporary password<input name="temporary_password" type="password" value={form.temporary_password} onChange={change} required minLength={8} autoComplete="new-password" /></label>}
             <label>Designation<input name="designation" value={form.designation} onChange={change} maxLength={255} placeholder="e.g. Product Designer" /></label>
             <label>Department<select name="department_id" value={form.department_id} onChange={change}><option value="">Not assigned</option>{departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}</select></label>
