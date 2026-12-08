@@ -29,7 +29,7 @@ export default function EmployeeForm({ employee, departments = [], onClose, onSu
         <header className="employee-modal-header"><div><h2 id="employee-form-title">{employee ? 'Edit employee' : 'Add employee'}</h2><p>{employee ? 'Update employee information.' : 'Create an employee profile and login account.'}</p></div><button type="button" className="employee-icon-button" onClick={onClose} aria-label="Close"><X size={19} /></button></header>
         <form onSubmit={submit} className="employee-form">
           <div className="employee-form-grid">
-            {!employee && <label>Employee ID<input name="employee_id" value={form.employee_id} onChange={change} required maxLength={50} placeholder="e.g. EMP-1024" /></label>}
+            {!employee && <label>Employee ID<input name="employee_id" autoComplete="off" value={form.employee_id} onChange={change} required maxLength={50} placeholder="e.g. EMP-1024" /></label>}
             <label>Full name<input name="full_name" autoComplete="name" value={form.full_name} onChange={change} required maxLength={255} placeholder="Employee full name" /></label>
             <label>Email address<input name="email" type="email" autoComplete="email" value={form.email} onChange={change} required /></label>
             {!employee && <label>Temporary password<input name="temporary_password" type="password" value={form.temporary_password} onChange={change} required minLength={8} autoComplete="new-password" /></label>}
