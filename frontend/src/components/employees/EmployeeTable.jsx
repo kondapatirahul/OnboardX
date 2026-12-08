@@ -26,7 +26,7 @@ export default function EmployeeTable({ employees, loading, onView, onEdit, onDe
         <tbody>
           {employees.map((employee) => (
             <tr key={employee.id}>
-              <td><div className="employee-person"><span className="employee-avatar">{initials(employee.full_name)}</span><span><strong>{employee.full_name}</strong><small>{employee.email}</small></span></div></td>
+              <td><div className="employee-person"><span className="employee-avatar" aria-hidden="true">{initials(employee.full_name)}</span><span><strong>{employee.full_name}</strong><small>{employee.email}</small></span></div></td>
               <td className="employee-id">{employee.employee_id}</td>
               <td>{employee.department_name || '—'}</td>
               <td>{employee.designation || '—'}</td>
