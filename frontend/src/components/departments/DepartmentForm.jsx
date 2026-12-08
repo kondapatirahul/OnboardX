@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
@@ -18,7 +19,7 @@ export default function DepartmentForm({ department, onClose, onSubmit, saving, 
           <label htmlFor="department-name">Department name</label>
           <input id="department-name" autoFocus required minLength={2} maxLength={255} value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Engineering" />
           {error && <p className="department-form-error" role="alert">{error}</p>}
-          <div className="department-form-actions"><button type="button" className="department-btn department-btn--secondary" onClick={onClose}>Cancel</button><button type="submit" className="department-btn department-btn--primary" disabled={saving || name.trim().length < 2}>{saving ? 'Saving…' : department ? 'Save changes' : 'Create department'}</button></div>
+          <div className="department-form-actions"><button type="button" className="department-btn department-btn--secondary" onClick={onClose}>Cancel</button><button type="submit" className="department-btn department-btn--primary" disabled={saving || name.trim().length < 2}>{saving ? 'Saving...' : department ? 'Save changes' : 'Create department'}</button></div>
         </form>
       </section>
     </div>
