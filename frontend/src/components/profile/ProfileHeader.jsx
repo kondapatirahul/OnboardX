@@ -11,7 +11,7 @@ export default function ProfileHeader({ profile, onEdit }) {
         <div className="profile-identity">
           <span className="profile-eyebrow">EMPLOYEE SELF SERVICE</span>
           <h1>{profile.full_name}</h1>
-          <div className="profile-identity-meta"><span><Mail size={14} />{profile.email}</span><span><ShieldCheck size={14} />{roleLabels[profile.role] || profile.role}</span></div>
+          <div className="profile-identity-meta"><span><Mail size={14} aria-hidden="true" />{profile.email}</span><span><ShieldCheck size={14} aria-hidden="true" />{roleLabels[profile.role] || profile.role}</span></div>
         </div>
       </div>
       <button type="button" className="profile-primary-btn" onClick={onEdit}>Edit profile</button>
