@@ -7,7 +7,7 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? 'Not available' : new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 function InfoItem({ icon: Icon, label, value }) {
-  return <div className="profile-info-item"><span className="profile-info-icon"><Icon size={17} /></span><div><span className="profile-info-label">{label}</span><strong>{value || 'Not available'}</strong></div></div>;
+  return <div className="profile-info-item"><span className="profile-info-icon" aria-hidden="true"><Icon size={17} /></span><div><span className="profile-info-label">{label}</span><strong>{value || 'Not available'}</strong></div></div>;
 }
 export default function ProfileInformation({ profile }) {
   const status = String(profile.status || '').toUpperCase();
