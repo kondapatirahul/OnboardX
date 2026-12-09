@@ -12,6 +12,7 @@ const readableDate = (value) => value
 
 export default function EmployeeDetails({ employee, onClose, onEdit }) {
   const [copied, setCopied] = useState(false);
+  const [copiedEmployeeId, setCopiedEmployeeId] = useState(false);
 
   if (!employee) return null;
 
@@ -28,6 +29,16 @@ export default function EmployeeDetails({ employee, onClose, onEdit }) {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
+    }
+  };
+
+  const copyEmployeeId = async () => {
+    try {
+      await navigator.clipboard.writeText(employee.employee_id);
+      setCopiedEmployeeId(true);
+      setTimeout(() => setCopiedEmployeeId(false), 2000);
+    } catch {
+      setCopiedEmployeeId(false);
     }
   };
 
@@ -50,7 +61,18 @@ export default function EmployeeDetails({ employee, onClose, onEdit }) {
           <span className="employee-profile-avatar" aria-hidden="true">{initials}</span>
           <div>
             <h3>{employee.full_name}</h3>
-            <p>{employee.designation || 'No designation'} · {employee.employee_id}</p>
+            <p>
+              {employee.designation || 'No designation'} · {employee.employee_id}
+              <button
+                type="button"
+                className="employee-icon-button"
+                onClick={copyEmployeeId}
+                aria-label="Copy employee ID"
+                title={copiedEmployeeId ? 'Copied!' : 'Copy employee ID'}
+              >
+                {copiedEmployeeId ? <Check size={15} /> : <Copy size={15} />}
+              </button>
+            </p>
             <span className={`employee-status ${employee.status === 'active' ? 'employee-status--active' : employee.status === 'onboarding' ? 'employee-status--onboarding' : 'employee-status--inactive'}`}>
               {employee.status}
             </span>
