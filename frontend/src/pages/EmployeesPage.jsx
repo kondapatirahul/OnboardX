@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, ChevronLeft, ChevronRight, Plus, RefreshCw, Search, Users } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Plus, RefreshCw, Search, Users, X } from 'lucide-react';
 import { employeeService } from '../services/employees';
 import { useEmployees } from '../hooks/useEmployees';
 import EmployeeTable from '../components/employees/EmployeeTable';
