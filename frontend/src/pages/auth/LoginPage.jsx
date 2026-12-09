@@ -101,7 +101,7 @@ export default function LoginPage() {
                 type="button"
                 className="input-right-icon"
                 onClick={() => setShowPassword(v => !v)}
-                tabIndex={-1}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
