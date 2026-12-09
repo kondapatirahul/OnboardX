@@ -11,6 +11,14 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { stats, departments, loading, error, refresh } = useDashboardData();
   const firstName = user?.full_name?.trim().split(/\s+/)[0] || 'there';
+  const currentHour = new Date().getHours();
+
+const greeting =
+  currentHour < 12
+    ? 'Good morning'
+    : currentHour < 17
+      ? 'Good afternoon'
+      : 'Good evening';
 
   const cards = [
     { label: 'Total employees', value: stats?.total_employees, description: 'People in your organization', tone: 'teal', icon: 'employees' },
@@ -24,7 +32,7 @@ export default function DashboardPage() {
       <div className="page-header dashboard-page__header">
         <div>
           <span className="dashboard-eyebrow">OVERVIEW</span>
-          <h1>Welcome back, {firstName}</h1>
+          <h1>{greeting}, {firstName}!</h1>
           <p>Here’s what’s happening with your onboarding today.</p>
         </div>
         <button className="btn btn-secondary dashboard-refresh" type="button" onClick={refresh} disabled={loading}>
