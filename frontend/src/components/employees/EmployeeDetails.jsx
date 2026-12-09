@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarDays, Check, Copy, Mail, Phone, UserRound, X } from 'lucide-react';
 
 const readableDate = (value) => value
@@ -14,6 +14,17 @@ export default function EmployeeDetails({ employee, onClose, onEdit }) {
   const [copied, setCopied] = useState(false);
   const [copiedEmployeeId, setCopiedEmployeeId] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
+
+  useEffect(() => {
+    if (!employee) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) onClose();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [employee, onClose]);
 
   if (!employee) return null;
 
