@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { CalendarDays, Check, Copy, Mail, UserRound, X } from 'lucide-react';
+import { CalendarDays, Check, Copy, Mail, Phone, UserRound, X } from 'lucide-react';
 
 const readableDate = (value) => value
   ? new Date(value).toLocaleDateString(undefined, {
@@ -13,6 +13,7 @@ const readableDate = (value) => value
 export default function EmployeeDetails({ employee, onClose, onEdit }) {
   const [copied, setCopied] = useState(false);
   const [copiedEmployeeId, setCopiedEmployeeId] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
 
   if (!employee) return null;
 
@@ -39,6 +40,16 @@ export default function EmployeeDetails({ employee, onClose, onEdit }) {
       setTimeout(() => setCopiedEmployeeId(false), 2000);
     } catch {
       setCopiedEmployeeId(false);
+    }
+  };
+
+  const copyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(employee.phone_number);
+      setCopiedPhone(true);
+      setTimeout(() => setCopiedPhone(false), 2000);
+    } catch {
+      setCopiedPhone(false);
     }
   };
 
@@ -93,6 +104,22 @@ export default function EmployeeDetails({ employee, onClose, onEdit }) {
               {copied ? <Check size={15} /> : <Copy size={15} />}
             </button>
           </div>
+
+          {employee.phone_number && (
+            <div>
+              <Phone size={16} />
+              <span><small>Phone</small><strong>{employee.phone_number}</strong></span>
+              <button
+                type="button"
+                className="employee-icon-button"
+                onClick={copyPhone}
+                aria-label="Copy employee phone number"
+                title={copiedPhone ? 'Copied!' : 'Copy phone number'}
+              >
+                {copiedPhone ? <Check size={15} /> : <Copy size={15} />}
+              </button>
+            </div>
+          )}
 
           <div><UserRound size={16} /><span><small>Department</small><strong>{employee.department_name || 'Not assigned'}</strong></span></div>
           <div><CalendarDays size={16} /><span><small>Joining date</small><strong>{readableDate(employee.joining_date)}</strong></span></div>
